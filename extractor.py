@@ -3,7 +3,7 @@ import re
 import time
 from typing import Any, Dict, List
 
-import docx  # مكتبة python-docx لقراءة ملفات Word
+import docx  # مكتبة python-docx لقراءة ملفات Word (.docx)
 import fitz  # مكتبة PyMuPDF لقراءة ملفات PDF
 import numpy as np
 import psutil
@@ -12,7 +12,7 @@ from sentence_transformers import SentenceTransformer
 # اسم النموذج متعدد اللغات الخفيف (يُحمّل مرة واحدة ثم يعمل محلياً دون إنترنت)
 MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 
-# كلمات مفتاحية عربية وفرنسية تدل على القرارات والتكليفات والمهام
+# كلمات مفتاحية عربية وفرنسية تدل على القرارات والتكليفات (مع إزالة الكلمات العامة جداً)[cite: 6]
 DECISION_KEYWORDS = [
     # العربية
     "تقرر",
@@ -27,9 +27,7 @@ DECISION_KEYWORDS = [
     "توصية",
     "يوصي",
     "المصادقة على",
-    "اعتماد",
     "إحالة",
-    "متابعة",
     # الفرنسية
     "il est décidé",
     "il a été décidé",
@@ -40,11 +38,9 @@ DECISION_KEYWORDS = [
     "charger de",
     "recommande",
     "recommandation",
-    "validation",
     "approuve",
     "approuvé",
     "mission confiée",
-    "suivi de",
 ]
 
 # جمل مرجعية تمثل قرارات ومهام جامعية بالعربية والفرنسية للمقارنة الدلالية
@@ -57,13 +53,12 @@ REFERENCE_DECISIONS = [
     "Un membre est chargé de coordonner la réunion et de préparer le compte rendu.",
 ]
 
-# أنماط بسيطة لاستخراج اسم المسؤول بعد الكلمات الدالة
+# أنماط بسيطة لاستخراج اسم المسؤول بعد الكلمات الدالة[cite: 6]
 OWNER_PATTERNS = [
     re.compile(r"(?:المسؤول|المكلف|المكلفة|المنسق|المنسقة)\s*[:：\-]\s*([^\n\r.;،؛]+)", re.IGNORECASE),
     re.compile(r"(?:responsable|chargé\s+de|chargée\s+de|pilote)\s*[:：\-]\s*([^\n\r.;،؛]+)", re.IGNORECASE),
 ]
 
-# تحميل النموذج مرة واحدة عند استيراد الملف لتسريع الاستدعاءات المتكررة
 _MODEL_INSTANCE: SentenceTransformer | None = None
 _REFERENCE_EMBEDDINGS: np.ndarray | None = None
 
@@ -72,7 +67,6 @@ def get_embedding_model() -> tuple[SentenceTransformer, np.ndarray]:
     """تحميل نموذج التضمين محلياً وحساب تضمينات الجمل المرجعية مرة واحدة."""
     global _MODEL_INSTANCE, _REFERENCE_EMBEDDINGS
     if _MODEL_INSTANCE is None:
-        # local_files_only لا يُفعّل إلا إذا كان النموذج موجوداً مسبقاً في الكاش المحلي
         cache_dir = os.path.expanduser("~/.cache/huggingface/hub")
         has_local_cache = os.path.exists(cache_dir) and any(
             "MiniLM-L12-v2" in name for name in os.listdir(cache_dir)
@@ -92,7 +86,7 @@ def get_embedding_model() -> tuple[SentenceTransformer, np.ndarray]:
 
 
 def extract_text_from_file(file_path: str) -> str:
-    """استخراج النص من ملف PDF باستخدام PyMuPDF أو Word باستخدام python-docx."""
+    """استخراج النص من ملف PDF باستخدام PyMuPDF أو Word (.docx) باستخدام python-docx[cite: 6]."""
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"الملف غير موجود: {file_path}")
 
@@ -106,19 +100,18 @@ def extract_text_from_file(file_path: str) -> str:
                     page_text = page.get_text("text")
                     if page_text:
                         extracted_parts.append(page_text)
-        elif ext in (".docx", ".doc"):
+        elif ext == ".docx":
             document = docx.Document(file_path)
             for para in document.paragraphs:
                 if para.text and para.text.strip():
                     extracted_parts.append(para.text.strip())
-                    # قراءة النصوص داخل الجداول إن وُجدت في المحضر
             for table in document.tables:
                 for row in table.rows:
                     row_cells = [cell.text.strip() for cell in row.cells if cell.text and cell.text.strip()]
                     if row_cells:
                         extracted_parts.append(" | ".join(row_cells))
         else:
-            raise ValueError(f"صيغة ملف غير مدعومة: {ext} (المدعوم: .pdf و .docx)")
+            raise ValueError(f"صيغة ملف غير مدعومة: {ext} (المدعوم: .pdf و .docx فقط)")
     except Exception as exc:
         raise RuntimeError(f"فشل استخراج النص من الملف '{file_path}': {exc}") from exc
 
@@ -130,19 +123,14 @@ def split_into_sentences(text: str) -> List[str]:
     if not text or not text.strip():
         return []
 
-    # توحيد نهايات الأسطر وتنظيف المسافات الزائدة
     cleaned = text.replace("\r\n", "\n").replace("\r", "\n")
     cleaned = re.sub(r"[ \t]+", " ", cleaned)
-
-    # تقسيم عند علامات الترقيم النهائية أو الأسطر الجديدة
     raw_chunks = re.split(r"(?:[.!?؟…]+|\n+)", cleaned)
 
     sentences: List[str] = []
     for chunk in raw_chunks:
-        # إزالة رموز الترقيم والنقاط الابتدائية في بداية الجملة
         s = re.sub(r"^[\s\-•*–—\d\)\.]+", "", chunk).strip()
         s = re.sub(r"\s+", " ", s)
-        # تجاهل المقاطع القصيرة جداً أو غير ذات المعنى
         if len(s) >= 8:
             sentences.append(s)
 
@@ -164,13 +152,12 @@ def extract_owner(sentence: str) -> tuple[str, bool]:
         match = pattern.search(sentence)
         if match:
             owner_name = match.group(1).strip(" :-،؛.")
-            # إذا كان الاسم قصيراً جداً أو عبارة عامة غير محددة نعتبره مبھماً
             if len(owner_name) >= 2 and owner_name.lower() not in {"غير محدد", "غير معروف", "à définir", "n/a"}:
                 return owner_name, False
     return "", True
 
 
-def extract_decisions(file_path: str, similarity_threshold: float = 0.42) -> Dict[str, Any]:
+def extract_decisions(file_path: str, similarity_threshold: float = 0.50) -> Dict[str, Any]:
     """
     الدالة الرئيسية لتحليل محضر الاجتماع واستخراج القرارات والمهام محلياً.
     تُرجع قاموساً يحتوي على: decisions, processing_time, ram_mb.
@@ -178,10 +165,14 @@ def extract_decisions(file_path: str, similarity_threshold: float = 0.42) -> Dic
     start_time = time.perf_counter()
     process = psutil.Process(os.getpid())
     ram_before_mb = process.memory_info().rss / (1024 * 1024)
+    # تهيئة ram_after_mb مسبقاً لتجنب UnboundLocalError إذا لم توجد قرارات أو كان الملف فارغاً[cite: 5]
+    ram_after_mb = ram_before_mb
 
     raw_text = extract_text_from_file(file_path)
-    sentences = split_into_sentences(raw_text)
+    if not raw_text.strip():
+        raise ValueError("لا يوجد نص قابل للقراءة في الملف")  # تنبيه واضح للملف الفارغ أو الممسوح ضوئياً[cite: 6]
 
+    sentences = split_into_sentences(raw_text)
     decisions: List[Dict[str, Any]] = []
 
     if sentences:
@@ -192,8 +183,6 @@ def extract_decisions(file_path: str, similarity_threshold: float = 0.42) -> Dic
             show_progress_bar=False,
         )
 
-        # حساب أعلى تشابه جيب التمام (Cosine Similarity) لكل جملة مع الجمل المرجعية
-        # بما أن التضمينات مُطبّعة (Normalized)، فإن الضرب النقطي يساوي تشابه جيب التمام مباشرة
         similarity_matrix = np.matmul(sentence_embeddings, ref_embeddings.T)
         max_similarities = np.max(similarity_matrix, axis=1)
 
@@ -202,7 +191,6 @@ def extract_decisions(file_path: str, similarity_threshold: float = 0.42) -> Dic
             sim_score = float(max_similarities[idx])
             semantic_hit = sim_score >= similarity_threshold
 
-            # اعتماد الجملة كقرار إذا تحققت الكلمات المفتاحية أو التشابه الدلالي
             if keyword_hit or semantic_hit:
                 owner, is_ambiguous = extract_owner(sentence)
                 decisions.append(
@@ -213,8 +201,9 @@ def extract_decisions(file_path: str, similarity_threshold: float = 0.42) -> Dic
                         "embedding": sentence_embeddings[idx].tolist(),
                     }
                 )
-                ram_after_mb = process.memory_info().rss / (1024 * 1024)
-    # نعرض أعلى استهلاك لحظي للذاكرة خلال العملية (أو الذاكرة الحالية بعد التحميل)
+
+        ram_after_mb = process.memory_info().rss / (1024 * 1024)
+
     ram_mb = round(max(ram_before_mb, ram_after_mb), 2)
     processing_time = round(time.perf_counter() - start_time, 3)
 
@@ -225,7 +214,7 @@ def extract_decisions(file_path: str, similarity_threshold: float = 0.42) -> Dic
     }
 
 
-if __name__ == "main":
+if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(
@@ -235,8 +224,8 @@ if __name__ == "main":
     parser.add_argument(
         "--threshold",
         type=float,
-        default=0.42,
-        help="عتبة التشابه الدلالي للنموذج (الافتراضي: 0.42)",
+        default=0.50,
+        help="عتبة التشابه الدلالي للنموذج (الافتراضي: 0.50)[cite: 6]",
     )
     args = parser.parse_args()
 
@@ -257,4 +246,3 @@ if __name__ == "main":
 
     except Exception as e:
         print(f"خطأ أثناء التشغيل: {e}")
-        

@@ -2,7 +2,7 @@ import json
 import os
 import sqlite3
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -73,7 +73,6 @@ def _cosine_similarity_1d(vec_a: np.ndarray, vec_b: np.ndarray) -> float:
     if norm_a == 0.0 or norm_b == 0.0:
         return 0.0
     score = float(np.dot(vec_a, vec_b) / (norm_a * norm_b))
-    # حصر القيمة داخل المجال [-1.0, 1.0] لتجنب أخطاء الفاصلة العائمة
     return max(-1.0, min(1.0, score))
 
 
@@ -105,7 +104,9 @@ def _fetch_historical_decisions(db_path: str = DB_PATH) -> List[Dict[str, Any]]:
                 emb_list = json.loads(row["embedding_json"]) if row["embedding_json"] else []
             except json.JSONDecodeError:
                 emb_list = []
-                records.append(
+
+            # وضع append بعد try/except وبنفس مستواها حتى يُضاف كل سجل بشكل طبيعي[cite: 4, 5]
+            records.append(
                 {
                     "id": row["id"],
                     "meeting_id": row["meeting_id"],
@@ -129,10 +130,9 @@ def check_duplicate_decision(
     threshold: float = 0.75,
 ) -> Dict[str, Any]:
     """
-    مقارنة تضمين قرار جديد مع جميع القرارات السابقة في قاعدة البيانات.
+    مقارنة تضمين قرار جديد مع القرارات السابقة غير المنفذة في قاعدة البيانات.
     تُرجع قاموساً يحتوي على: is_repeated, similarity_score, matched_decision.
     """
-    # ضبط العتبة بأمان مع دعم القيم الافتراضية والمدى المطلوب
     safe_threshold = max(0.0, min(1.0, float(threshold)))
     vec_new = np.array(_to_embedding_list(new_embedding), dtype=np.float32)
 
@@ -141,6 +141,9 @@ def check_duplicate_decision(
 
     try:
         for hist in historical_decisions:
+            # تجاهل القرارات التي أصبحت "منفذ" لأن التكرار يخص القرارات غير المنفذة فقط[cite: 5]
+            if hist.get("status") == "منفذ":
+                continue
             vec_old = hist.get("embedding")
             if isinstance(vec_old, np.ndarray) and vec_old.size > 0:
                 score = _cosine_similarity_1d(vec_new, vec_old)
@@ -202,11 +205,9 @@ def process_meeting(
     processing_time = extraction_result.get("processing_time", 0.0)
     ram_mb = extraction_result.get("ram_mb", 0.0)
 
-    # جلب القرارات السابقة قبل حفظ المحضر الحالي حتى لا يقارن القرار بنفسه
     historical = _fetch_historical_decisions(db_path)
 
     enriched_decisions: List[Dict[str, Any]] = []
-    rows_to_insert: List[Tuple[Any, ...]] = []
     meeting_id: Optional[int] = None
 
     try:
@@ -217,6 +218,7 @@ def process_meeting(
                 (filename, created_at),
             )
             meeting_id = int(cursor.lastrowid)
+
             for item in raw_decisions:
                 text = str(item.get("text", "")).strip()
                 owner = str(item.get("owner", "")).strip()
@@ -248,7 +250,6 @@ def process_meeting(
                 )
                 decision_id = int(dec_cursor.lastrowid)
 
-                # قاموس نظيف لـ JSON بدون مصفوفة embedding الثقيلة
                 enriched_decisions.append(
                     {
                         "id": decision_id,
@@ -321,8 +322,10 @@ def get_all_decisions(db_path: str = DB_PATH) -> List[Dict[str, Any]]:
     except sqlite3.Error as exc:
         print(f"[تحذير قاعدة البيانات] فشل جلب القرارات: {exc}")
     return results
+
+
 def update_decision_status(decision_id: int, new_status: str, db_path: str = DB_PATH) -> bool:
-    """تحديث حالة قرار محدد في قاعدة البيانات (مثلاً: قيد التنفيذ / مكتمل)."""
+    """تحديث حالة قرار محدد في قاعدة البيانات (مثلاً: قيد التنفيذ / منفذ)."""
     init_db(db_path)
     clean_status = str(new_status).strip()
     if not clean_status:
@@ -354,7 +357,7 @@ def export_decisions_csv(
     return output_path
 
 
-if __name__ == "main":
+if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(
