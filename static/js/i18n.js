@@ -1,0 +1,16 @@
+/* Textes AR / FR */
+var T={
+ar:{dir:"rtl",eng1:"تحليل بالقواعد (بدون نموذج)",eng2:"ذكاء اصطناعي محلي (Ollama)",on:"الذكاء الاصطناعي متصل",off:"وضع القواعد",mdl:"اسم النموذج",a:"تحليل",r:"النتيجة",h:"السجل",aT:"تحليل محضر اللجنة البيداغوجية (PV CP)",aD:"ارفع ملف PDF أو Word أو TXT بالعربية أو الفرنسية، وسيستخرج الذكاء الاصطناعي المعلومات ويحللها.",dT:"اختر ملفاً أو اسحبه هنا",ti:"عنوان الاجتماع (اختياري)",go:"تحليل المحضر",rd:"جارٍ قراءة الملف…",an:"الذكاء الاصطناعي يحلل المحضر…",err:"حدث خطأ: ",nof:"اختر ملفاً أولاً",empty:"تعذّر استخراج نص من الملف (قد يكون صورة ممسوحة).",save:"حفظ في السجل",saved:"تم الحفظ ✓",none:"لا توجد نتائج بعد.",nohist:"السجل فارغ.",date:"التاريخ",year:"السنة",
+k1:"نسبة إنجاز الحصص",k2:"متوسط تقدم المواد",k3:"المشاكل المسجلة",k4:"التشابه مع محاضر سابقة",of:"من أصل",sess:"حصص",rec:"نقاط متكررة تستدعي المتابعة",
+c1:"نسبة تقدم المواد (%)",c2:"توزيع المشاكل حسب النوع",att:"الحضور",head:"رئيس القسم",tch:"الأساتذة الحاضرون",abs:"الغائبون",stu:"ممثلو الطلبة",
+sub:"تقدم المواد وطرق التقييم",s0:"المادة",s1:"التقدم",s2:"الحصص",s3:"طريقة التقييم",s4:"حساب نقطة TD",s5:"حساب نقطة TP",
+is:"المشاكل والقرارات المستخرجة",i0:"النوع",i1:"المشكل",i2:"القرار",i3:"المسؤول",i4:"الأجل",ped:"بيداغوجية",log:"لوجستية",oth:"أخرى",
+sum:"ملخص الذكاء الاصطناعي",recs:"توصيات",dec:"أهم القرارات",
+hT:"سجل المحاضر السابقة",hS:"تطور نسبة إنجاز الحصص",open:"فتح",del:"حذف",rate:"إنجاز الحصص",iss:"مشاكل",lvl:"المستوى",tit:"العنوان",cnt:"عدد المحاضر",avg:"متوسط الإنجاز",tot:"مجموع المشاكل"},
+fr:{dir:"ltr",eng1:"Analyse par règles (sans modèle)",eng2:"IA locale (Ollama)",on:"IA connectée",off:"Mode règles",mdl:"Nom du modèle",a:"Analyse",r:"Résultat",h:"Historique",aT:"Analyse du PV du comité pédagogique (CP)",aD:"Importez un PDF, Word ou TXT en arabe ou en français : l’IA extrait et analyse les informations.",dT:"Choisir un fichier ou le glisser ici",ti:"Titre de la réunion (facultatif)",go:"Analyser le PV",rd:"Lecture du fichier…",an:"L’IA analyse le PV…",err:"Erreur : ",nof:"Choisissez d’abord un fichier",empty:"Impossible d’extraire du texte (scan image ?).",save:"Enregistrer dans l’historique",saved:"Enregistré ✓",none:"Aucun résultat pour l’instant.",nohist:"Historique vide.",date:"Date",year:"Année",
+k1:"Taux de séances réalisées",k2:"Avancement moyen des matières",k3:"Problèmes enregistrés",k4:"Similarité avec PV précédents",of:"sur",sess:"séances",rec:"points récurrents à suivre",
+c1:"Avancement par matière (%)",c2:"Répartition des problèmes par type",att:"Présence",head:"Chef de département",tch:"Enseignants présents",abs:"Absents",stu:"Représentants étudiants",
+sub:"Avancement, modes d’évaluation (TD/TP)",s0:"Matière",s1:"Avancement",s2:"Séances",s3:"Évaluation",s4:"Calcul note TD",s5:"Calcul note TP",
+is:"Problèmes et décisions extraits",i0:"Type",i1:"Problème",i2:"Décision",i3:"Responsable",i4:"Délai",ped:"Pédagogique",log:"Logistique",oth:"Autre",
+sum:"Synthèse de l’IA",recs:"Recommandations",dec:"Décisions clés",
+hT:"Historique de tous les PV",hS:"Évolution du taux de séances",open:"Ouvrir",del:"Supprimer",rate:"Réalisation",iss:"problèmes",lvl:"Niveau",tit:"Titre",cnt:"Nombre de PV",avg:"Moyenne réalisation",tot:"Total problèmes"}}
