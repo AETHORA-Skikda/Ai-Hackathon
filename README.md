@@ -68,8 +68,8 @@ Pv_Track/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/Pv_Track.git
-cd Pv_Track
+git clone https://github.com/<your-username>/Ai-Hackathon.git
+cd Ai-Hackathon/Pv_Track
 
 # 2. (Recommended) create a virtual environment
 python -m venv venv
