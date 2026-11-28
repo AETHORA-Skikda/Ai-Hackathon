@@ -1,0 +1,6 @@
+venv/
+pycache/
+*.pyc
+procverbal.db
+uploads/
+decisions_export.csv

@@ -171,7 +171,7 @@ def _fetch_historical_items(table_name: str, db_path: str = DB_PATH) -> List[Dic
 def check_duplicate_item(
     new_embedding: Any,
     historical_items: List[Dict[str, Any]],
-    threshold: float = 0.75,
+    threshold: float = 0.60,
 ) -> Dict[str, Any]:
     """مقارنة تضمين عنصر جديد (قرار أو مشكلة) مع العناصر السابقة غير المحلولة."""
     safe_threshold = max(0.0, min(1.0, float(threshold)))
@@ -211,7 +211,7 @@ def check_duplicate_item(
 
 def process_meeting(
     file_path: str,
-    threshold: float = 0.75,
+    threshold: float = 0.60,
     db_path: str = DB_PATH,
 ) -> Dict[str, Any]:
     """
@@ -220,7 +220,7 @@ def process_meeting(
     وتُرجع قاموساً نظيفاً قابلاً للتحويل مباشرة إلى JSON.
     """
     init_db(db_path)
-    safe_threshold = float(np.clip(threshold, 0.70, 0.80)) if 0.5 <= threshold <= 0.95 else float(threshold)
+    safe_threshold = float(np.clip(threshold, 0.55, 0.80)) if 0.5 <= threshold <= 0.95 else float(threshold)
     filename = os.path.basename(file_path) if file_path else "unknown_meeting"
 
     try:
@@ -388,7 +388,7 @@ def process_meeting(
 
 def archive_and_process_meeting(
     file_path: str,
-    threshold: float = 0.75,
+    threshold: float = 0.60,
     db_path: str = DB_PATH,
 ) -> Dict[str, Any]:
     """نسخ المحضر المرفوع إلى مجلد أرشيف محلي ثم تحليله وتوثيق وقت التحليل."""
@@ -750,7 +750,7 @@ if __name__ == "__main__":
         description="PV-IA / DeciTrack - تحليل محاضر اللجان البيداغوجية وكشف التكرار (Offline)"
     )
     parser.add_argument("meetings", nargs="+", help="مسار محضر واحد أو أكثر (.pdf / .docx / .txt)")
-    parser.add_argument("--threshold", type=float, default=0.75, help="عتبة التكرار بين 0.70 و 0.80")
+    parser.add_argument("--threshold", type=float, default=0.60, help="عتبة التكرار بين 0.70 و 0.80")
     parser.add_argument("--csv", default="decisions_export.csv", help="ملف تصدير CSV")
     args = parser.parse_args()
 
