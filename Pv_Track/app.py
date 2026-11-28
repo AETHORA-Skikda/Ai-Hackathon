@@ -1,5 +1,5 @@
-"""DeciTrack : Flask API + تقديم الواجهة.
-تشغيل:  py app.py   ثم افتح  http://127.0.0.1:5000
+""".
+   python app.py      
 """
 import os
 import tempfile

@@ -11,7 +11,7 @@ const specName=(c,lk)=>c+(SN[lk+":"+c]&&SN[lk+":"+c][lang]?" — "+SN[lk+":"+c][
 const stl=s=>SM[s]?T[lang].st[SM[s]]:(s||""),done=s=>SM[s]==="done"; 
 const avg=d=>d.modules.length?Math.round(d.modules.reduce((a,m)=>a+m.progress,0)/d.modules.length):0; 
  
-/* شكل الرد القادم من similarity.get_single_meeting_report */ 
+
 function norm(d, i) { 
   const m = d.meeting || {}; 
   const s = d.stats || {}; 
@@ -19,7 +19,7 @@ function norm(d, i) {
   const pb = d.problems || []; 
   const dec = d.decisions || []; 
  
-  // معالجة تصنيفات المشاكل حتى لو لم يرجعها Python 
+ 
   const categories = Array.isArray(s.problems_by_category) 
     ? s.problems_by_category 
     : pb; 
@@ -84,7 +84,7 @@ function norm(d, i) {
   }; 
 } 
  
-/* ---------- لغة + تنقل ---------- */ 
+ 
 function applyLang(){ 
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr"; 
   $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$("[data-ip]").forEach(e=>e.placeholder=t(e.dataset.ip)); 
@@ -97,7 +97,7 @@ $$(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;localStorage.setIt
 function tab(n){$$("section").forEach(s=>s.classList.toggle("on",s.id===n));$$("aside .nv").forEach(b=>b.classList.toggle("on",b.dataset.tab===n));scrollTo(0,0)} 
 $$("aside .nv").forEach(b=>b.onclick=()=>tab(b.dataset.tab)); 
  
-/* ---------- رفع الملف ---------- */ 
+
 const drop=$("#drop"),fin=$("#file"); 
 drop.onclick=()=>fin.click();fin.onchange=()=>pick(fin.files[0]); 
 ["dragover","dragenter"].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add("over")}));
@@ -106,9 +106,13 @@ drop.onclick=()=>fin.click();fin.onchange=()=>pick(fin.files[0]);
 drop.addEventListener("drop",x=>pick(x.dataTransfer.files[0])); 
 function pick(f){if(f){file=f;$("#fname").textContent=f.name}} 
 $("#date").value=new Date().toISOString().slice(0,10); 
+
+
 /* ---------- العام الدراسي والسداسي (نفس قاعدة الخادم) ---------- */ 
 let SEMCFG={default:{s1_end:"02-02",s2_end:"07-25"}}; 
 fetch(API+"/config").then(r=>r.json()).then(c=>{SEMCFG=c;updHint();renderResult();renderHistory()}).catch(()=>{}); 
+
+
 /* ---------- التخصصات حسب المستوى (من specialties.json) ---------- */ 
 let SPECS={}; 
 fetch(API+"/specialties").then(r=>r.json()).then(c=>{SPECS=c;updSpec();renderResult();renderHistory()}).catch(()=>{}); 
@@ -124,6 +128,7 @@ function semRange(y,n){const a=parseInt(y)||0;if(!a)return"";const c=semB(y),f=x
 function sameGroup(a,b){return a.meeting.levelKey===b.meeting.levelKey&&a.meeting.specKey===b.meeting.specKey&&a.meeting.year===b.meeting.year&&a.meeting.sem===b.meeting.sem} 
 function updHint(){const d=$("#date").value,h=$("#semHint");if(!d){h.textContent="";return}h.textContent="📅 "+t("sem_hint")+" "+yearOf(d)+" · "+t("ar_sem")+" "+semOf(d)} 
 $("#date").addEventListener("input",updHint);updHint(); 
+
 /* بطاقة إحصاء التكرار داخل نفس السداسي فقط */ 
 function semCard(d){ 
   const g=HIST.filter(x=>sameGroup(x,d)); 

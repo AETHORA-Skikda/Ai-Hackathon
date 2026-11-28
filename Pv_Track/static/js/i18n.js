@@ -10,6 +10,7 @@ c_pb:"Problème",c_type:"Type",c_rep:"Répétition",c_st:"État",c_dec:"Décisio
 h_title:"Historique de tous les PV",h_empty:"L’historique est vide.",trend:"Évolution de l’avancement moyen",
 st:{new:"Nouveau",rep:"Répété",open:"Ouvert",doing:"En cours",done:"Terminé"}},
 
+
 en:{ar_specs:"Specialties",ar_search_spec:"Search a specialty (e.g. ISIL)",ar_nospec:"No matching specialty.",ar_unk_spec:"Undefined specialty",a_spec:"Specialty…",r_spec:"Specialty",ar_title:"Minutes archive",ar_levels:"Levels",ar_years:"Academic years",ar_search_year:"Search a year (e.g. 2005)",ar_back:"Back",ar_pv:"minutes",ar_pvs:"minutes",ar_sem:"Semester",ar_nopv:"No minutes.",ar_noyear:"No matching year.",ar_del:"Delete",ar_evo:"Average progress evolution",ar_confirm:"Delete these minutes?",ar_root:"Archive",ar_years_n:"year(s)",ar_last:"Latest year",ar_avg:"Average progress",ar_unk:"Undefined",ar_unk_sem:"Undefined semester",ar_empty_lv:"Levels appear automatically once a minutes file is analysed.",ar_open:"Open",ar_year:"Year",ar_from:"from",ar_to:"to",
 s_title:"Repetitions — same semester",s_sub:"Computed only within the same level, specialty, year and semester",s_pvs:"Minutes in semester",s_pb:"Repeated problems",s_dec:"Repeated decisions",s_by:"Repeated problems by type",s_none:"No repetition in this semester.",sem_hint:"Academic year",tag:"Analysis & Tracking",nav_analysis:"Analysis",nav_result:"Dashboard",nav_history:"Minutes archive",mode:"Rules mode",search:"Search a module, a decision…",upd:"Last update",
 a_title:"Pedagogical Committee (CP) Minutes Analysis",a_sub:"Upload a PDF, Word or TXT file in Arabic or French: the system extracts and analyses the content.",a_drop:"Choose a file or drag it here",a_rules:"Rule-based analysis (no model)",a_level:"Level (e.g. L2 Computer Science)",a_go:"Analyse the minutes",a_wait:"Analysing…",a_nofile:"Choose a file first.",a_err:"Analysis failed or backend unreachable.",
@@ -20,6 +21,8 @@ g_mod:"Modules ≥ 50%",g_dec:"Decisions handled",g_pb:"Problems solved",total:"
 c_pb:"Problem",c_type:"Type",c_rep:"Repetition",c_st:"Status",c_dec:"Decision",c_own:"Owner",c_date:"Date",noown:"Unassigned",print:"View detailed report",tip:"Click a status to change it",
 h_title:"History of all minutes",h_empty:"History is empty.",trend:"Average progress over time",
 st:{new:"New",rep:"Repeated",open:"Open",doing:"In progress",done:"Done"}},
+
+
 
 
 ar:{ar_specs:"التخصصات",ar_search_spec:"ابحث عن تخصص (مثال: ISIL)",ar_nospec:"لا يوجد تخصص مطابق.",ar_unk_spec:"تخصص غير محدد",a_spec:"التخصص…",r_spec:"التخصص",ar_title:"أرشيف المحاضر",ar_levels:"المستويات",ar_years:"الأعوام الدراسية",ar_search_year:"ابحث عن عام (مثال: 2005)",ar_back:"رجوع",ar_pv:"محضر",ar_pvs:"محاضر",ar_sem:"السداسي",ar_nopv:"لا توجد محاضر.",ar_noyear:"لا يوجد عام مطابق.",ar_del:"حذف",ar_evo:"تطور متوسط التقدم",ar_confirm:"حذف هذا المحضر؟",ar_root:"الأرشيف",ar_years_n:"عام",ar_last:"آخر عام",ar_avg:"متوسط التقدم",ar_unk:"غير محدد",ar_unk_sem:"سداسي غير محدد",ar_empty_lv:"تظهر المستويات تلقائياً بمجرد تحليل أول محضر.",ar_open:"فتح",ar_year:"العام",ar_from:"من",ar_to:"إلى",
