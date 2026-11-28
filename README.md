@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="static/logo.jpg" alt="Pv_Track logo" width="140">
+<img src="Pv_Track/static/logo.jpg" alt="Pv_Track logo" width="140">
 
 # Pv_Track
 
