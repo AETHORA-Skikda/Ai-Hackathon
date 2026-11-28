@@ -1,6 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
 venv/
-pycache/
-*.pyc
+.venv/
+env/
+
+# Private data (real meeting minutes and database)
 procverbal.db
-uploads/
+uploaded_meetings_archive/
 decisions_export.csv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
